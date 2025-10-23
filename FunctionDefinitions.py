@@ -59,7 +59,7 @@ def Flow_driven(inlet_flow,resistance, Resistance_noSA):
     
     SA_flow= inlet_flow/params.vessels['number'][-1]
     Re =  params.rho*SA_flow*2*params.vessels['radius'][-1]/(mu*np.pi*params.vessels['radius'][-1]**2)  # Reynolds number
-    print("Reynold number at SA: ", Re )
+    print("Reynold number at SA flow driven: ", Re )
     # the formulae for the friction factor for helical/spiral shapes is extracted from Omran's paper: https://www.sciencedirect.com/science/article/abs/pii/S0009250919305822
     D = (Rh_star**params.p6*(1+(p_star/(2*np.pi*Rh_star))**2))**(-params.p7)
     A = params.p1*D*(D/Re)**params.p2
@@ -85,7 +85,7 @@ def Pressure_driven(Inlet_Pressure,resistance,Lower_limit, upper_limit):
     syms = list(symbols(' '.join(symbol_names)))
     for i in range(1,np.size(params.vessels)):
         syms[i] = syms[i-1] - params.vessels['number'][-1]*syms[-1]*resistance[i-1]
-        print(syms[i],'resistance at that level:', resistance[i-1])
+        #print(syms[i],'resistance at that level:', resistance[i-1])
         if i==1:
             syms[i] = syms[i].subs(syms[0], Inlet_Pressure)
             #print('First equ',syms[i],'resistance at that level:',resistance[i-1])
@@ -106,7 +106,7 @@ def Pressure_driven(Inlet_Pressure,resistance,Lower_limit, upper_limit):
     eq2 = Eq(symbols(symbol_names[i])-fc*L*params.rho*syms[-1]**2/(4*np.pi**2*params.vessels['radius'][i]**5),0)
     
     #print(eq1)
-    print(eq2)
+    #print(eq2)
     equation = syms[i]-fc*L*params.rho*syms[-1]**2/(4*np.pi**2*params.vessels['radius'][i]**5)
     #solution = sympy.solveset(equation, syms[-1], domain=sympy.Reals)
     #solve(syms[i]-fc*L*params.rho*syms[-1]**2/(4*np.pi**2*params.vessels['radius'][i]**5), syms[-1], simplify=True, rational=False)
@@ -115,9 +115,10 @@ def Pressure_driven(Inlet_Pressure,resistance,Lower_limit, upper_limit):
     
     # Use SciPy's numerical solver
     solution = root_scalar(func_num, bracket=[Lower_limit, upper_limit])
-    print(solution)
+    #print(solution)
     SA_flow = solution.root
     SA_pressure = eq1.subs(syms[-1], solution.root)
+    print("Reynold number at SA pressure driven: ", Re.subs(syms[-1], solution.root) )
     
     return [SA_flow, SA_pressure]
 

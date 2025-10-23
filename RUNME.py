@@ -49,26 +49,30 @@ print("Pressure At the inlet (pa):", Inlet_pressure)
 # Uterine contration can cause pitch size decrease. here we test how lower pitch size can affect total flow loss
 Pitch_value=[]
 flow_loss = []
-for pitch in range(1,195,5):
+for pitch in range(190,500,5):
     params.p = pitch*10**-3
+    print("pitch, P*=, Rh*=", pitch, params.p/params.vessels['radius'][-1], 2*params.Rh/(2*params.vessels['radius'][-1]))
     Pitch_value.append(pitch)
     #params.p_star = params.p/(2*params.vessels['radius'][-1])
-    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance,Lower_limit=0.001, upper_limit=30)
-    flow_loss.append(params.vessels['number'][-1]*SA_flow*10**-3) # ml/s
+    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance,Lower_limit=0.001, upper_limit=60)
+    flow_loss.append(2*params.vessels['number'][-1]*SA_flow*10**-3) # ml/s # multiplied by 2 because we have 2 uterine artery and so 2 set of 
+plt.figure()
 plt.xlabel('Pitch (um)')
 plt.ylabel('flow loss (ml/s)') 
 plt.title('Flow loss through all SAs vs pitch size of the SAs')      
 plt.plot(Pitch_value,flow_loss)
 plt.show()
-params.p = 116e-3 # mm back to average value
+params.p = 400e-3 # mm back to average value
 
 Vessel_Radius=[]
 flow_loss = []
-for radius in range(10,350,5):
+for radius in range(10,300,5):
     Vessel_Radius.append(radius)
     params.vessels['radius'][-1] = radius*10**-3
-    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=30)
+    print("radius, radius, pitch, P*=, Rh*=", radius, params.p, params.p/params.vessels['radius'][-1], 2*params.Rh/(2*params.vessels['radius'][-1]))
+    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=150)
     flow_loss.append(params.vessels['number'][-1]*SA_flow*10**-3) # ml/s
+plt.figure()
 plt.xlabel('radius (um)')
 plt.ylabel('flow loss (ml/s)') 
 plt.title('Flow loss through all SAs vs SAs radius')      
@@ -116,12 +120,13 @@ plt.show()
 
 Vessel_length=[]
 flow_loss = []
-for length in range(5,10):
+for length in range(1,10):
     Vessel_length.append(length)
     params.vessels['length'][-1] = length
-    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=30)
+    [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=100)
     flow_loss.append(params.vessels['number'][-1]*SA_flow*10**-3) # ml/s
-plt.xlabel('length (um)')
+plt.figure()
+plt.xlabel('length (mm)')
 plt.ylabel('flow loss (ml/s)') 
 plt.title('Flow loss through all SAs vs SAs length')      
 plt.plot(Vessel_length,flow_loss)
@@ -140,12 +145,12 @@ for radius in range(10,15):
         Vessel_length.append(length)
         params.vessels['radius'][-1] = radius*10**-3
         params.vessels['length'][-1] = length
-        [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=30)
+        [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=50)
         flow_loss.append(params.vessels['number'][-1]*SA_flow*10**-3) # ml/s 
         plt.plot(np.array(Vessel_Radius), np.array(Vessel_length), np.array(flow_loss), color='green')
 ax.set_title('Flow loss through all SAs')
 ax.set_xlabel('radius (um)')
-ax.set_ylabel('length (um)')
+ax.set_ylabel('length (mm)')
 ax.set_zlabel('flow loss (ml/s)', labelpad=10)
 ax.view_init(elev=45, azim=135, roll=0) # Example: 30 degrees elevation, 45 degrees azimuth
 ax.set_box_aspect(None, zoom=0.75)
@@ -165,12 +170,13 @@ for radius in range(10,15):
         Vessel_length.append(length)
         params.vessels['radius'][-1] = radius*10**-3
         params.vessels['length'][-1] = length
-        [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=30)
+        [SA_flow, SA_pressure] = funcs.Pressure_driven(Inlet_pressure,resistance, Lower_limit=0.00001, upper_limit=50)
         flow_loss_3Days.append(params.vessels['number'][-1]*SA_flow*10**-3*3*24*60*60)
         plt.plot(np.array(Vessel_Radius), np.array(Vessel_length), np.array(flow_loss_3Days), color='green')
+ax.plot((10, 14), (1,1), (80, 80), color='r', linestyle='dashed')
 ax.set_title('Flow loss after 3 Days')
 ax.set_xlabel('radius (um)')
-ax.set_ylabel('length (um)')
+ax.set_ylabel('length (mm)')
 ax.set_zlabel('flow loss after 3 days (ml)')
 ax.view_init(elev=45, azim=135, roll=0) # Example: 30 degrees elevation, 45 degrees azimuth
 ax.set_box_aspect(None, zoom=0.85)

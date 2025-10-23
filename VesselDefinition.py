@@ -18,13 +18,13 @@ viscosity_correction = True
 #Generation |Number of vessels at this level | Vessel Radius (mm) | Vessel length (mm) | 
 #To eliminate anastomoses simply give them zero length (note you also need to do this in baseline case)
 # without anastomosis and venous effect on the total resistance:
-vessels = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 100, 0.275, 10.0,'Spiral')],
+vessels = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 100, 0.275/2, 10.0,'Spiral')],
                   dtype=[('generation', 'i4'),('number', 'i4'),('radius', 'f8'),('length', 'f8'),('vessel_type', 'U10')])
 # with anastomosis and venous effect on the total resistance:
 #vessels = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 50, 0.2, 9.0,'Anastomose'),(5, 100, 0.2, 10.0,'Spiral')],
 #                  dtype=[('generation', 'i4'),('number', 'i4'),('radius', 'f8'),('length', 'f8'),('vessel_type', 'U10')])
 Rh =  194.0e-3/2.0#vessels['length'][-1]/3.0 # curvature radius (mm)  # we used our Average measurments done by Sindhu (changed to mm)
-p = 116e-3 #vessels['length'][-1]/n # pitch (mm) # we used our Average measurments done by Sindhu (changed to mm)# 
+p = 400e-3#116e-3 #vessels['length'][-1]/n # pitch (mm) # we used our Average measurments done by Sindhu (changed to mm)# 
 
 # const in the friction factor equation:
 # The values are extracted from Omran's paper: https://www.sciencedirect.com/science/article/abs/pii/S0009250919305822
@@ -48,8 +48,9 @@ SA_IVS = np.array([1.6,1e-8,0]);
 #Heart rate in beats per minute
 HeartRate=72
 #steady flow component (baseline) in ml/min - will be scaled with resistance
-SteadyFlow=117.5*1000/60 # Non-pregnant uterine blood flow at follicular phase 45 ml/min(paper) 
-                      # (50-190 ml/min online --> average 120 ml/min). Unit changed to mm^3/s  
+SteadyFlow= 72.5*1000/60 # Non-pregnant uterine blood flow at follicular phase 45 ml/min(paper) 
+                      # (50-95 ml/min ref included in the presentation slide --> average 72.5 ml/min) measured for one uterine artery
+                      # ?but as we have 2 uterine arteries, we multiply by 2? Unit changed to mm^3/s  
                       # I considered a total range of 45-190 ml/min which makes an average of 117.5 ml/min
                       # Alys paper: 249.0
 #Number of flow harmonics
@@ -75,7 +76,7 @@ dt=0.01 #time step for plotting
 #Generation |Number of vessels at this level | Vessel Radius (mm) | Vessel length (mm) | 
 #vessels_bl = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 50, 0.2, 9.0,'Anastomose')],
 #                  dtype=[('generation', 'i4'),('number', 'i4'),('radius', 'f8'),('length', 'f8'),('vessel_type', 'U10')])
-vessels_bl = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 100, 0.275, 10.0,'Spiral')],
+vessels_bl = np.array([(1, 1, 2.0, 100.0,'Uterine'),(2, 1, 2.0, 18.0,'Arcuate'),(3, 50, 0.2, 6.0,'Radial'),(4, 100, 0.275/2, 10.0,'Spiral')],
                   dtype=[('generation', 'i4'),('number', 'i4'),('radius', 'f8'),('length', 'f8'),('vessel_type', 'U10')])
 #spirals and IVS are defined by  resistance and compliance [R|C]
 SA_IVS_bl = np.array([1.6,1e-8,1]);
